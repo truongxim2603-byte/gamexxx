@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đại Dương Kỳ Diệu - Thử Thách Số 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+        body { font-family: 'Fredoka One', cursive; background: #e0f2fe; touch-action: manipulation; }
+        .ocean-card { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .selected { transform: scale(0.9); opacity: 0.5; filter: grayscale(1); }
+        .correct-animation { animation: pulse 0.5s ease-in-out; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 bg-gradient-to-b from-blue-200 to-cyan-300">
+
+    <div id="game-container" class="max-w-lg w-full bg-white rounded-3xl shadow-2xl p-8 text-center border-8 border-white overflow-hidden relative">
+        <div class="absolute top-0 left-0 w-full h-4 bg-blue-400"></div>
+        <h1 class="text-4xl text-blue-600 mb-6 drop-shadow-sm">Chào mừng đến với Đại Dương Số 6!</h1>
+        <p class="text-xl text-blue-500 mb-8">Hãy sẵn sàng cùng chú cá nhỏ phiêu lưu nhé!</p>
+        <button onclick="startGame()" class="bg-blue-500 text-white px-10 py-5 rounded-full text-2xl hover:bg-blue-600 shadow-xl transform hover:scale-105 transition-all">Bắt đầu thám hiểm</button>
+    </div>
+
+    <script>
+        let synth;
+        let state = { currentStep: 1, count: 0 };
+        const container = document.getElementById('game-container');
+
+        async function startGame() {
+            await Tone.start();
+            synth = new Tone.PolySynth(Tone.Synth).toDestination();
+            synth.set({ envelope: { attack: 0.05, decay: 0.2, sustain: 0.2, release: 1 } });
+            renderStep1();
+        }
+
+        function playSuccess() { synth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "8n"); }
+        function playDing() { synth.triggerAttackRelease(["C5", "E5"], "16n"); }
+        function playWrong() { synth.triggerAttackRelease(["Eb3", "C3"], "8n"); }
+
+        function renderStep1() {
+            state.count = 0;
+            container.innerHTML = `
+                <h2 class="text-3xl text-blue-600 mb-4">Màn 1: Đếm Cá</h2>
+                <p class="mb-6">Bé hãy chạm vào 6 chú cá nhé!</p>
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    ${[1, 2, 3, 4, 5, 6].map(i => `
+                        <div onclick="countFish(this)" class="cursor-pointer text-5xl p-6 bg-blue-50 rounded-2xl hover:bg-blue-100 transition-all">🐟</div>
+                    `).join('')}
+                </div>
+                <div id="counter" class="text-5xl font-bold text-blue-500">0 / 6</div>
+            `;
+        }
+
+        function countFish(el) {
+            if(el.classList.contains('selected')) return;
+            el.classList.add('selected');
+            playDing();
+            state.count++;
+            document.getElementById('counter').innerText = `${state.count} / 6`;
+            if (state.count === 6) {
+                playSuccess();
+                setTimeout(renderStep2, 1000);
+            }
+        }
+
+        function renderStep2() {
+            state.count = 0;
+            container.innerHTML = `
+                <h2 class="text-3xl text-blue-600 mb-4">Màn 2: Vỏ Sò</h2>
+                <p class="mb-6">Tìm đúng 6 vỏ sò trên bãi biển!</p>
+                <div class="flex flex-wrap gap-3 justify-center mb-8">
+                    ${Array.from({length: 9}).map((_, i) => `
+                        <div onclick="collectShell(this)" class="cursor-pointer text-4xl p-4 bg-orange-100 rounded-xl hover:bg-orange-200 transition-all border-2 border-orange-200">🐚</div>
+                    `).join('')}
+                </div>
+                <div class="bg-blue-50 p-4 rounded-xl">Đã nhặt: <span id="shell-count" class="font-bold text-blue-600">0</span> / 6</div>
+            `;
+        }
+
+        function collectShell(el) {
+            if(el.classList.contains('selected')) return;
+            el.classList.add('selected');
+            playDing();
+            state.count++;
+            document.getElementById('shell-count').innerText = state.count;
+            if (state.count === 6) {
+                playSuccess();
+                setTimeout(renderStep3, 1000);
+            }
+        }
+
+        function renderStep3() {
+            container.innerHTML = `
+                <h2 class="text-3xl text-blue-600 mb-6">Màn 3: Số 6 ở đâu?</h2>
+                <div class="bg-blue-50 p-6 rounded-3xl mb-8 border-4 border-dashed border-blue-200">
+                    <div class="text-7xl mb-4">⭐ ⭐ ⭐ ⭐ ⭐ ⭐</div>
+                    <div class="text-xl">Có bao nhiêu ngôi sao nhỉ?</div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    ${[4, 5, 6, 7].map(n => `
+                        <button onclick="checkAnswer(this, ${n})" class="bg-cyan-100 p-6 rounded-2xl text-4xl font-bold text-cyan-700 hover:bg-cyan-200">${n}</button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function checkAnswer(btn, num) {
+            if (num === 6) {
+                btn.classList.add('bg-green-400', 'text-white');
+                playSuccess();
+                setTimeout(renderStep4, 1000);
+            } else {
+                playWrong();
+                btn.classList.add('bg-red-300');
+                setTimeout(() => btn.classList.remove('bg-red-300'), 500);
+            }
+        }
+
+        function renderStep4() {
+            container.innerHTML = `
+                <h2 class="text-3xl text-blue-600 mb-6">Màn 4: Tìm nhóm 6</h2>
+                <p class="mb-4">Chạm vào ô có đúng 6 chú cá!</p>
+                <div class="grid grid-cols-2 gap-4">
+                    ${[{c: 6, correct: true}, {c: 4, correct: false}, {c: 3, correct: false}, {c: 6, correct: true}].map((box, idx) => `
+                        <button onclick="checkGroup(this, ${box.correct})" class="bg-blue-50 p-6 rounded-2xl hover:bg-blue-100 transition-all">
+                            <div class="text-4xl">${Array(box.c).fill('🐟').join('')}</div>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function checkGroup(btn, isCorrect) {
+            if (isCorrect) {
+                btn.classList.add('bg-green-200');
+                playSuccess();
+                setTimeout(renderStep5, 1000);
+            } else {
+                playWrong();
+                btn.classList.add('bg-red-200');
+                setTimeout(() => btn.classList.remove('bg-red-200'), 500);
+            }
+        }
+
+        function renderStep5() {
+            container.innerHTML = `
+                <h2 class="text-3xl text-blue-600 mb-6">Màn 5: Phép tính vui</h2>
+                <div class="text-2xl mb-6">3 ngôi sao + 3 ngôi sao = ?</div>
+                <div class="flex justify-center items-center gap-4 text-6xl mb-8">
+                    <span>⭐⭐⭐</span> <span>+</span> <span>⭐⭐⭐</span>
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    ${[5, 6, 7].map(n => `
+                        <button onclick="checkMath(this, ${n})" class="bg-yellow-100 p-6 rounded-2xl text-4xl font-bold text-yellow-700 hover:bg-yellow-200">${n}</button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function checkMath(btn, num) {
+            if (num === 6) {
+                btn.classList.add('bg-green-400', 'text-white');
+                playSuccess();
+                setTimeout(renderWin, 1000);
+            } else {
+                playWrong();
+                btn.classList.add('bg-red-300');
+                setTimeout(() => btn.classList.remove('bg-red-300'), 500);
+            }
+        }
+
+        function renderWin() {
+            container.innerHTML = `
+                <h2 class="text-4xl text-green-600 mb-6">Chúc mừng bé!</h2>
+                <div class="text-8xl mb-8">🎉</div>
+                <p class="text-xl mb-8">Bé đã là nhà thám hiểm số 6 tài ba!</p>
+                <button onclick="location.reload()" class="bg-blue-500 text-white px-8 py-4 rounded-full text-lg hover:bg-blue-600 shadow-lg">Chơi lại</button>
+            `;
+        }
+    </script>
+</body>
+</html>
